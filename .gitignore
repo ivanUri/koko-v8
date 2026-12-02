@@ -1,0 +1,10 @@
+/.zig-cache/
+/.lp-cache/
+/zig-out/
+/v8/
+result
+tools
+
+.koko-v8-cache/
+dist/
+*.abi.json
