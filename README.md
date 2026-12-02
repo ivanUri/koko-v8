@@ -38,3 +38,7 @@ The manifest records V8 version and revision, Zig version, wrapper source digest
 ## Status
 
 Initial source extraction, migration and release pipeline. Pending native build, C++ API compatibility, actual ABI/runtime tests, broader lifecycle regression tests, and licensing review. See NOTICE.md. Existing source build remains available.
+
+### V8 15.8 bridge migration constraints
+
+The existing opaque C ABI is preserved for now. Microtask queues are cppgc-rooted on the isolate owner thread; release them only after associated contexts are detached or gone. Context/Object isolate lookup requires the owning isolate to be entered. The old property callback `This` compatibility symbol now returns V8's `Holder` (not necessarily the original receiver); receiver-sensitive DOM/WebIDL accessors must be audited and tested. Native setters use the V2 callback signature and must preserve its Boolean-result contract. Default pointer tags are for the current non-sandbox profile. Context disposal retains the deprecated integer-returning overload locally until consumers migrate. Compilation alone does not establish runtime correctness.
