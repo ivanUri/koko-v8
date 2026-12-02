@@ -50,6 +50,8 @@ jobs:
           node -e 'import("./scripts/artifact-profile.mjs").then(m=>{const p=m.platform(); if(p.os+"-"+p.arch!==process.env.EXPECTED) throw Error("wrong host")})'
         env:
           EXPECTED: ${{ matrix.platform }}
+      - name: Offline bootstrap regression
+        run: bash scripts/test-native-paths.sh
       - name: Build and test exact V8 archive
         run: bash scripts/build-prebuilt.sh "${{ matrix.mode }}"
       - uses: actions/upload-artifact@v4
