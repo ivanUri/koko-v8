@@ -15,9 +15,21 @@ bash scripts/build-prebuilt.sh debug
 
 Requires native Linux x86_64 (including WSL) or macOS arm64, Zig 0.17.1, Node 22, Python 3, Git, native SDK/build tools and adequate disk/RAM. Intermediate data stays in .koko-v8-cache and never goes into Git.
 
+## Build and publish from a developer Mac
+
+If hosted CI lacks resources, use the same native build/test/package pipeline locally. Install GitHub CLI, authenticate (`gh auth login`), check out the latest clean main commit, and run:
+
+```sh
+KOKO_V8_JOBS=4 bash scripts/build-prebuilt.sh release
+# To build, test and publish an experimental release (only after license review):
+KOKO_V8_JOBS=4 bash scripts/publish-local.sh v0.1.0 release
+```
+
+This uploads the tested compressed archive and checksum to GitHub Releases, not to Git. Use a new tag for each release. A macOS ARM64 archive cannot be reused on Linux. The build cap is optional; adjust to available memory. Local builds do not bypass smoke tests.
+
 ## Distribution
 
-The Prebuilt V8 workflow builds and smoke-tests four native profiles. Run it manually with publish=true and a new release tag (initially v0.1.0) to publish only after all matrix jobs succeed. Pushes run the build matrix but do not publish. If hosted runners cannot accommodate V8, use a suitable self-hosted runner.
+Pushes build and smoke-test macOS ARM64 Release first. The manual workflow supports macos-release, macos-all and all profiles; set publish=true and a new release tag (initially v0.1.0) to publish only after the selected jobs succeed. Pushes do not publish. If hosted runners cannot accommodate V8, use a suitable self-hosted runner.
 
 Each compressed asset includes libc_v8.a, ABI manifest, GN profile, licensing notices, and a separate SHA-256 checksum. No snapshots are distributed in this first version; regenerate them against the same archive. Pointer compression is enabled; sanitizers and V8 sandbox are disabled in these profiles, matching ordinary Koko Core configuration. These are not browser sandbox guarantees.
 
