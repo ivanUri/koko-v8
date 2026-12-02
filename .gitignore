@@ -8,3 +8,5 @@ tools
 .koko-v8-cache/
 dist/
 *.abi.json
+
+/zig-pkg/
