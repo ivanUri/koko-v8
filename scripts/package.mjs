@@ -11,10 +11,10 @@ const revision=run('git',['-C',source,'rev-parse','HEAD'],{encoding:'utf8',stdio
 if(revision!==id.revision) throw Error('source revision mismatch');
 const profile=dirname(dirname(dirname(archive)));
 const gn=readFileSync(join(profile,'args.gn'),'utf8');
-for(const [k,v] of Object.entries({is_debug:mode==='debug',v8_enable_pointer_compression:true,v8_enable_sandbox:false,is_asan:false,is_tsan:false})) if(!new RegExp('^'+k+'\\s*=\\s*'+v+'\\s*$','m').test(gn)) throw Error('GN mismatch: '+k);
+for(const [k,v] of Object.entries({is_debug:mode==='debug',v8_enable_pointer_compression:true,v8_enable_sandbox:false,is_asan:false,is_tsan:false,enable_rust:false,v8_enable_i18n_support:true,v8_enable_ecma402_icu4x:false,v8_enable_temporal_support:false})) if(!new RegExp('^'+k+'\\s*=\\s*'+v+'\\s*$','m').test(gn)) throw Error('GN mismatch: '+k);
 const stage=join(dist,'stage-'+mode); mkdirSync(stage,{recursive:true});
 const a=join(stage,'libc_v8.a'); copyFileSync(archive,a);
-const manifest={schema:2,...id,...p,debug:mode==='debug',pointerCompression:true,asan:false,tsan:false,sandbox:false,archiveSha256:await sha256(a),snapshotSha256:null,producerCommit:process.env.GITHUB_SHA||run('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','inherit']})};
+const manifest={schema:2,...id,...p,debug:mode==='debug',pointerCompression:true,asan:false,tsan:false,sandbox:false,intl:true,icu4x:false,temporal:false,rust:false,archiveSha256:await sha256(a),snapshotSha256:null,producerCommit:process.env.GITHUB_SHA||run('git',['-C',root,'rev-parse','HEAD'],{encoding:'utf8',stdio:['ignore','pipe','inherit']})};
 await verify(root,a,manifest,p,mode);
 writeFileSync(a+'.abi.json',JSON.stringify(manifest,null,2)+'\n');
 copyFileSync(join(profile,'args.gn'),join(stage,'args.gn'));

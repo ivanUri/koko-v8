@@ -31,7 +31,7 @@ This uploads the tested compressed archive and checksum to GitHub Releases, not 
 
 Pushes build and smoke-test macOS ARM64 Release first. The manual workflow supports macos-release, macos-all and all profiles; set publish=true and a new release tag (initially v0.1.0) to publish only after the selected jobs succeed. Pushes do not publish. If hosted runners cannot accommodate V8, use a suitable self-hosted runner.
 
-Each compressed asset includes libc_v8.a, ABI manifest, GN profile, licensing notices, and a separate SHA-256 checksum. No snapshots are distributed in this first version; regenerate them against the same archive. Pointer compression is enabled; sanitizers and V8 sandbox are disabled in these profiles, matching ordinary Koko Core configuration. These are not browser sandbox guarantees.
+Each compressed asset includes libc_v8.a, ABI manifest, GN profile, licensing notices, and a separate SHA-256 checksum. No snapshots are distributed in this first version; regenerate them against the same archive. Pointer compression is enabled; sanitizers and V8 sandbox are disabled in these profiles, matching ordinary Koko Core configuration. These are not browser sandbox guarantees. Intl (ICU4C) remains enabled. The Rust-backed ICU4X implementation and Temporal are disabled in the initial profile; this is an explicit compatibility choice, not full Chrome feature parity.
 
 The manifest records V8 version and revision, Zig version, wrapper source digest, native OS/arch/ABI, profile, flags, producer commit and archive hash. Do not relabel old archives. Release tags must not be reused; checksum verification alone is not a signature.
 

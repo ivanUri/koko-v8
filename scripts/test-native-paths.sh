@@ -28,6 +28,10 @@ test -f binding.cpp
 test -f inspector.h
 test -f zig/.gn
 test -f zig/BUILD.gn
+args="$*"
+for flag in enable_rust=false v8_enable_i18n_support=true v8_enable_ecma402_icu4x=false v8_enable_temporal_support=false; do
+  case "$args" in *"$flag"*) ;; *) echo "missing GN profile flag: $flag" >&2; exit 1;; esac
+done
 EOF
 cat > "$depot/autoninja" <<'EOF'
 #!/usr/bin/env bash
