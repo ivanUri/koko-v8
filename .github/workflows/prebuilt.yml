@@ -22,7 +22,7 @@ permissions:
   contents: read
 concurrency:
   group: prebuilt-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build:
     name: ${{ matrix.platform }} / ${{ matrix.mode }}
@@ -92,7 +92,6 @@ jobs:
             asset="koko-v8-$profile.tar.xz"
             test -s "$asset"
             sha256sum -c "$asset.sha256"
-          done
           done
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "Release already exists; choose a new tag" >&2; exit 1
