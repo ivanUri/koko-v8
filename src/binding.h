@@ -1113,6 +1113,9 @@ typedef struct IndexedPropertyHandlerConfiguration {
     IndexedPropertyEnumeratorCallback enumerator;
     IndexedPropertyDefinerCallback definer;
     IndexedPropertyDescriptorCallback descriptor;
+    // Reserved V8 15.8 experimental callbacks; callers must pass NULL.
+    const void* index_of;
+    const void* iterable_to_list;
     const Value* data;
     PropertyHandlerFlags flags;
 } IndexedPropertyHandlerConfiguration;
@@ -1138,6 +1141,12 @@ typedef struct NamedPropertyHandlerConfiguration {
     const Value* data;
     PropertyHandlerFlags flags;
 } NamedPropertyHandlerConfiguration;
+
+// Native layout queries. Type IDs and field IDs are defined by verifyAbi.
+usize v8__KokoAbi__ALIGNOF(unsigned int type_id);
+usize v8__KokoAbi__HandlerSIZEOF(unsigned int type_id);
+usize v8__KokoAbi__HandlerOFFSET(unsigned int type_id, unsigned int field_id);
+usize v8__KokoAbi__CreateParamsOFFSET(unsigned int field_id);
 void v8__ObjectTemplate__SetNamedHandler(
     const ObjectTemplate* self,
     const NamedPropertyHandlerConfiguration* configuration);

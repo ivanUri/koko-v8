@@ -1,6 +1,7 @@
 // Based on https://github.com/denoland/rusty_v8/blob/main/src/binding.cc
 
 #include <cassert>
+#include <cstddef>
 #include <map>
 #include "include/cppgc/persistent.h"
 #include "include/libplatform/libplatform.h"
@@ -1311,6 +1312,89 @@ void v8__ObjectTemplate__SetInternalFieldCount(
         const v8::ObjectTemplate& self,
         int value) {
     ptr_to_local(&self)->SetInternalFieldCount(value);
+}
+
+// Expose native layout rather than assuming the translated C header matches.
+size_t v8__KokoAbi__ALIGNOF(unsigned int type_id) {
+    switch (type_id) {
+        case 0: return alignof(v8::Isolate::CreateParams);
+        case 1: return alignof(v8::HandleScope);
+        case 2: return alignof(v8::ScriptOrigin);
+        case 3: return alignof(v8::TryCatch);
+        case 4: return alignof(v8::PromiseRejectMessage);
+        case 5: return alignof(v8::ScriptCompiler::Source);
+        case 6: return alignof(v8::ScriptCompiler::CachedData);
+        case 7: return alignof(v8::ScriptCompiler::CompilationDetails);
+        case 8: return alignof(v8::HeapStatistics);
+        case 9: return alignof(v8::IndexedPropertyHandlerConfiguration);
+        case 10: return alignof(v8::NamedPropertyHandlerConfiguration);
+        default: return 0;
+    }
+}
+
+size_t v8__KokoAbi__HandlerSIZEOF(unsigned int type_id) {
+    switch (type_id) {
+        case 9: return sizeof(v8::IndexedPropertyHandlerConfiguration);
+        case 10: return sizeof(v8::NamedPropertyHandlerConfiguration);
+        default: return 0;
+    }
+}
+
+size_t v8__KokoAbi__HandlerOFFSET(unsigned int type_id, unsigned int field_id) {
+    if (type_id == 9) {
+        switch (field_id) {
+            case 0: return offsetof(v8::IndexedPropertyHandlerConfiguration, getter);
+            case 1: return offsetof(v8::IndexedPropertyHandlerConfiguration, setter);
+            case 2: return offsetof(v8::IndexedPropertyHandlerConfiguration, query);
+            case 3: return offsetof(v8::IndexedPropertyHandlerConfiguration, deleter);
+            case 4: return offsetof(v8::IndexedPropertyHandlerConfiguration, enumerator);
+            case 5: return offsetof(v8::IndexedPropertyHandlerConfiguration, definer);
+            case 6: return offsetof(v8::IndexedPropertyHandlerConfiguration, descriptor);
+            case 7: return offsetof(v8::IndexedPropertyHandlerConfiguration, index_of);
+            case 8: return offsetof(v8::IndexedPropertyHandlerConfiguration, iterable_to_list);
+            case 9: return offsetof(v8::IndexedPropertyHandlerConfiguration, data);
+            case 10: return offsetof(v8::IndexedPropertyHandlerConfiguration, flags);
+            default: return SIZE_MAX;
+        }
+    }
+    if (type_id == 10) {
+        switch (field_id) {
+            case 0: return offsetof(v8::NamedPropertyHandlerConfiguration, getter);
+            case 1: return offsetof(v8::NamedPropertyHandlerConfiguration, setter);
+            case 2: return offsetof(v8::NamedPropertyHandlerConfiguration, query);
+            case 3: return offsetof(v8::NamedPropertyHandlerConfiguration, deleter);
+            case 4: return offsetof(v8::NamedPropertyHandlerConfiguration, enumerator);
+            case 5: return offsetof(v8::NamedPropertyHandlerConfiguration, definer);
+            case 6: return offsetof(v8::NamedPropertyHandlerConfiguration, descriptor);
+            case 7: return offsetof(v8::NamedPropertyHandlerConfiguration, data);
+            case 8: return offsetof(v8::NamedPropertyHandlerConfiguration, flags);
+            default: return SIZE_MAX;
+        }
+    }
+    return SIZE_MAX;
+}
+
+size_t v8__KokoAbi__CreateParamsOFFSET(unsigned int field_id) {
+    // Address differences avoid offsetof on potentially non-standard-layout
+    // CreateParams (contains std::shared_ptr).
+    v8::Isolate::CreateParams params;
+    const auto base = reinterpret_cast<uintptr_t>(&params);
+    switch (field_id) {
+        case 0: return reinterpret_cast<uintptr_t>(&params.code_event_handler) - base;
+        case 1: return reinterpret_cast<uintptr_t>(&params.constraints) - base;
+        case 2: return reinterpret_cast<uintptr_t>(&params.snapshot_blob) - base;
+        case 3: return reinterpret_cast<uintptr_t>(&params.counter_lookup_callback) - base;
+        case 4: return reinterpret_cast<uintptr_t>(&params.create_histogram_callback) - base;
+        case 5: return reinterpret_cast<uintptr_t>(&params.add_histogram_sample_callback) - base;
+        case 6: return reinterpret_cast<uintptr_t>(&params.array_buffer_allocator) - base;
+        case 7: return reinterpret_cast<uintptr_t>(&params.array_buffer_allocator_shared) - base;
+        case 8: return reinterpret_cast<uintptr_t>(&params.external_references) - base;
+        case 9: return reinterpret_cast<uintptr_t>(&params.allow_atomics_wait) - base;
+        case 10: return reinterpret_cast<uintptr_t>(&params.fatal_error_callback) - base;
+        case 11: return reinterpret_cast<uintptr_t>(&params.oom_error_callback) - base;
+        case 12: return reinterpret_cast<uintptr_t>(&params.cpp_heap) - base;
+        default: return SIZE_MAX;
+    }
 }
 
 void v8__ObjectTemplate__SetIndexedHandler(

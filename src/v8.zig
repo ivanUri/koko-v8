@@ -2832,6 +2832,36 @@ pub fn verifyAbi() !void {
             mismatch = true;
         }
     }
+    const layout_types = .{ c.CreateParams, c.HandleScope, c.ScriptOrigin, c.TryCatch, c.PromiseRejectMessage, c.ScriptCompilerSource, c.ScriptCompilerCachedData, c.CompilationDetails, c.HeapStatistics, c.IndexedPropertyHandlerConfiguration, c.NamedPropertyHandlerConfiguration };
+    inline for (layout_types, 0..) |T, i| {
+        const native = c.v8__KokoAbi__ALIGNOF(i);
+        if (native != @alignOf(T)) {
+            std.debug.print("V8 ABI alignment mismatch {s}: native={d}, Zig={d}\n", .{ @typeName(T), native, @alignOf(T) });
+            mismatch = true;
+        }
+    }
+    inline for (.{ .{ c.IndexedPropertyHandlerConfiguration, 9, .{ "getter", "setter", "query", "deleter", "enumerator", "definer", "descriptor", "index_of", "iterable_to_list", "data", "flags" } }, .{ c.NamedPropertyHandlerConfiguration, 10, .{ "getter", "setter", "query", "deleter", "enumerator", "definer", "descriptor", "data", "flags" } } }) |entry| {
+        const T = entry[0];
+        const id = entry[1];
+        if (c.v8__KokoAbi__HandlerSIZEOF(id) != @sizeOf(T)) {
+            std.debug.print("V8 handler ABI size mismatch {s}\n", .{@typeName(T)});
+            mismatch = true;
+        }
+        inline for (entry[2], 0..) |field, i| {
+            const native = c.v8__KokoAbi__HandlerOFFSET(id, i);
+            if (native != @offsetOf(T, field)) {
+                std.debug.print("V8 handler ABI offset mismatch {s}.{s}: native={d}, Zig={d}\n", .{ @typeName(T), field, native, @offsetOf(T, field) });
+                mismatch = true;
+            }
+        }
+    }
+    inline for (.{ "code_event_handler", "constraints", "snapshot_blob", "counter_lookup_callback", "create_histogram_callback", "add_histogram_sample_callback", "array_buffer_allocator", "array_buffer_allocator_shared", "external_references", "allow_atomics_wait", "fatal_error_callback", "oom_error_callback", "cpp_heap" }, 0..) |field, i| {
+        const native = c.v8__KokoAbi__CreateParamsOFFSET(i);
+        if (native != @offsetOf(c.CreateParams, field)) {
+            std.debug.print("V8 CreateParams ABI offset mismatch {s}: native={d}, Zig={d}\n", .{ field, native, @offsetOf(c.CreateParams, field) });
+            mismatch = true;
+        }
+    }
     if (mismatch) return error.V8AbiMismatch;
 }
 
