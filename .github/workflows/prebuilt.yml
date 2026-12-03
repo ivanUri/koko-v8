@@ -1,7 +1,7 @@
 name: Prebuilt V8
 on:
   push:
-    branches: [main]
+    branches: [main, upgrade/v0.1.1-abi]
     paths: ['src/**', 'build-tools/**', 'build.zig*', 'scripts/**', '.github/workflows/prebuilt.yml']
   workflow_dispatch:
     inputs:
@@ -30,7 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.profiles == 'all' && '[{"platform":"linux-x86_64","runner":"ubuntu-24.04","mode":"release"},{"platform":"linux-x86_64","runner":"ubuntu-24.04","mode":"debug"},{"platform":"macos-aarch64","runner":"macos-15","mode":"release"},{"platform":"macos-aarch64","runner":"macos-15","mode":"debug"}]') || (github.event_name == 'workflow_dispatch' && inputs.profiles == 'macos-all' && '[{"platform":"macos-aarch64","runner":"macos-15","mode":"release"},{"platform":"macos-aarch64","runner":"macos-15","mode":"debug"}]') || '[{"platform":"macos-aarch64","runner":"macos-15","mode":"release"}]') }}
+        include: ${{ fromJSON((github.event_name == 'workflow_dispatch' && inputs.profiles == 'all' && '[{"platform":"linux-x86_64","runner":"ubuntu-24.04","mode":"release"},{"platform":"linux-x86_64","runner":"ubuntu-24.04","mode":"debug"},{"platform":"macos-aarch64","runner":"macos-15","mode":"release"},{"platform":"macos-aarch64","runner":"macos-15","mode":"debug"}]') || (github.event_name == 'workflow_dispatch' && inputs.profiles == 'macos-all' && '[{"platform":"macos-aarch64","runner":"macos-15","mode":"release"},{"platform":"macos-aarch64","runner":"macos-15","mode":"debug"}]') || (github.event_name == 'push' && github.ref == 'refs/heads/upgrade/v0.1.1-abi' && '[{"platform":"macos-aarch64","runner":"macos-15","mode":"release"},{"platform":"linux-x86_64","runner":"ubuntu-24.04","mode":"release"}]') || '[{"platform":"macos-aarch64","runner":"macos-15","mode":"release"}]') }}
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
