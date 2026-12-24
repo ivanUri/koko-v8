@@ -2548,6 +2548,28 @@ pub const ArrayBuffer = struct {
     }
 };
 
+pub const ArrayBufferBase = c.ArrayBufferBase;
+
+pub fn arrayBufferBaseByteLength(handle: *const ArrayBufferBase) usize {
+    return c.v8__ArrayBufferBase__ByteLength(handle);
+}
+
+pub fn arrayBufferBaseGetBackingStore(handle: *const ArrayBufferBase) SharedPtr {
+    return c.v8__ArrayBufferBase__GetBackingStore(handle);
+}
+
+pub fn arrayBufferBaseIsShared(handle: *const ArrayBufferBase) bool {
+    return c.v8__ArrayBufferBase__IsShared(handle);
+}
+
+pub fn arrayBufferBaseWasDetached(handle: *const ArrayBufferBase) bool {
+    return c.v8__ArrayBufferBase__WasDetached(handle);
+}
+
+pub fn arrayBufferBaseIsResizableByUserJavaScript(handle: *const ArrayBufferBase) bool {
+    return c.v8__ArrayBufferBase__IsResizableByUserJavaScript(handle);
+}
+
 pub const ArrayBufferView = struct {
     const Self = @This();
 
@@ -2557,6 +2579,10 @@ pub const ArrayBufferView = struct {
         return .{
             .handle = c.v8__ArrayBufferView__Buffer(self.handle).?,
         };
+    }
+
+    pub fn getBufferBase(self: Self) *const ArrayBufferBase {
+        return c.v8__ArrayBufferView__GetBuffer(self.handle).?;
     }
 
     pub fn castFrom(val: anytype) Self {
