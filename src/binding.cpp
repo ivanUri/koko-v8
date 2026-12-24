@@ -1069,6 +1069,27 @@ const v8::BigInt* v8__BigInt__NewFromUnsigned(
     return local_to_ptr(v8::BigInt::NewFromUnsigned(iso, val));
 }
 
+const v8::BigInt* v8__BigInt__NewFromWords(
+        const v8::Context& context,
+        int sign_bit,
+        int word_count,
+        const uint64_t* words) {
+    return maybe_local_to_ptr(
+        v8::BigInt::NewFromWords(ptr_to_local(&context), sign_bit, word_count, words));
+}
+
+int v8__BigInt__WordCount(const v8::BigInt& self) {
+    return ptr_to_local(&self)->WordCount();
+}
+
+void v8__BigInt__ToWordsArray(
+        const v8::BigInt& self,
+        int* sign_bit,
+        int* word_count,
+        uint64_t* words) {
+    ptr_to_local(&self)->ToWordsArray(sign_bit, word_count, words);
+}
+
 uint64_t v8__BigInt__Uint64Value(
         const v8::BigInt& self,
         bool* lossless) {

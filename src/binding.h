@@ -793,6 +793,17 @@ const BigInt* v8__BigInt__New(
 const BigInt* v8__BigInt__NewFromUnsigned(
     Isolate* iso,
     uint64_t val);
+const BigInt* v8__BigInt__NewFromWords(
+    const Context* context,
+    int sign_bit,
+    int word_count,
+    const uint64_t* words);
+int v8__BigInt__WordCount(const BigInt* self);
+void v8__BigInt__ToWordsArray(
+    const BigInt* self,
+    int* sign_bit,
+    int* word_count,
+    uint64_t* words);
 uint64_t v8__BigInt__Uint64Value(
     const BigInt* self,
     bool* lossless);

@@ -1516,6 +1516,28 @@ pub const BigInt = struct {
         };
     }
 
+    pub fn initFromWords(context: Context, negative: bool, words: []const u64) ?Self {
+        const handle = c.v8__BigInt__NewFromWords(
+            context.handle,
+            @intFromBool(negative and words.len != 0),
+            @intCast(words.len),
+            words.ptr,
+        ) orelse return null;
+        return .{ .handle = handle };
+    }
+
+    pub fn wordCount(self: Self) usize {
+        return @intCast(c.v8__BigInt__WordCount(self.handle));
+    }
+
+    pub fn toWords(self: Self, negative: *bool, words: []u64) usize {
+        var sign_bit: c_int = 0;
+        var word_count: c_int = @intCast(words.len);
+        c.v8__BigInt__ToWordsArray(self.handle, &sign_bit, &word_count, words.ptr);
+        negative.* = sign_bit != 0;
+        return @intCast(word_count);
+    }
+
     pub fn getUint64(self: Self) u64 {
         return c.v8__BigInt__Uint64Value(self.handle, null);
     }
